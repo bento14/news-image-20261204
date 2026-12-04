@@ -15,20 +15,19 @@ function paths() {
   return { source: join(here, "entry.png"), target: join(outDir, "entry.png"), outDir };
 }
 
-function checkCap(bytes: Buffer, target: string): boolean {
+function checkCap(bytes: Buffer, target: string): void {
   if (bytes.length > BYTE_CAP) {
-    console.error(`${target} is ${bytes.length} bytes, over the ${BYTE_CAP} byte cap`);
-    return false;
+    throw new Error(`${target} is ${bytes.length} bytes, over the ${BYTE_CAP} byte cap`);
   }
-  return true;
 }
 
 function placeEntry(): number {
   const { source, target, outDir } = paths();
   const bytes = readFileSync(source);
+  // Fail fast: never write an oversized file to the output directory.
+  checkCap(bytes, target);
   mkdirSync(outDir, { recursive: true });
   writeFileSync(target, bytes);
-  if (!checkCap(bytes, target)) return 1;
   console.error(`wrote ${target} (${bytes.length} bytes)`);
   return 0;
 }
